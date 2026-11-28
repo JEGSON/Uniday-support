@@ -28,6 +28,15 @@ def test_production_rejects_missing_or_short_session_secret(monkeypatch):
         create_app()
 
 
+def test_production_rejects_the_documented_session_secret_placeholder(monkeypatch):
+    from dotenv import dotenv_values
+
+    monkeypatch.setenv('APP_ENV', 'production')
+    monkeypatch.setenv('SECRET_KEY', dotenv_values('.env.example')['SECRET_KEY'])
+    with patch('db.init_app'), pytest.raises(RuntimeError, match='generated SECRET_KEY'):
+        create_app()
+
+
 def test_cookie_headers_and_internal_signin_redirect(monkeypatch):
     app = make_app(monkeypatch, production=True)
     user = User({'_id': ObjectId(), 'role': 'student'})

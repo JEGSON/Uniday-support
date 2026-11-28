@@ -19,10 +19,10 @@
 .staff-filter-button:hover, .staff-secondary:hover { background: #e7eee3; }
 .staff-count { margin: var(--space-5) 0 var(--space-3); color: var(--colour-ink-muted); font-size: .875rem; }
 .staff-queue, .staff-conversation { margin: 0; padding: 0; list-style: none; }
-.staff-queue { display: grid; gap: var(--space-3); }
+.staff-queue { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .staff-case-row { padding: var(--space-5); background: var(--colour-surface-solid); border: 1px solid var(--colour-border); border-radius: var(--radius-panel); }
-.staff-case-meta { display: flex; justify-content: space-between; gap: var(--space-3); color: var(--colour-ink-muted); font-size: .8rem; }
-.staff-reference { font-weight: 700; letter-spacing: .04em; }
+.staff-case-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); color: var(--colour-ink-muted); font-size: .8rem; }
+.staff-reference { overflow-wrap: anywhere; font-weight: 700; letter-spacing: .04em; }
 .staff-case-main { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-3); }
 .staff-case-main h3 { margin: 0 0 var(--space-2); font-size: 1.35rem; }
 .staff-case-main h3 a { color: var(--colour-ink); text-decoration: none; }

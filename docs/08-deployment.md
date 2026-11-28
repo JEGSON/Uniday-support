@@ -34,9 +34,13 @@ own carefully reviewed HSTS policy.
 
 ## First-time setup
 
-From the project root, activate the existing Python environment and run:
+From a fresh checkout, use Python 3.12, OpenSSL and Docker Compose. Create a local
+Python environment, install the project requirements and generate demo secrets:
 
 ```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python -m scripts.prepare_deployment
 mkdir -p deploy/certs
 openssl req -x509 -newkey rsa:3072 -sha256 -nodes -days 365 \
@@ -100,15 +104,25 @@ MongoDB and update the corresponding secret files and clients together.
 - Compose configuration validated; all four services reported healthy after startup.
 - `curl` verified the localhost certificate and received HTTP 200. A headless browser
   submitted a fictional failed sign-in over HTTPS and confirmed CSRF processing and a
-  Secure session cookie. Full signup and email verification through nginx remain to be
-  tested; an independent fictional SMTP message did reach the isolated Mailpit inbox.
+  Secure session cookie. An independent fictional SMTP message also reached the isolated Mailpit inbox.
 - The app process reported UID 10001 and no `/app/.env` file. MongoDB had no published
   host port. The registry importer validated and inserted two fictional rows.
 - The audit writer was denied reads; the audit reader and registry app were denied
   inserts. Statistics and registry reads succeeded. This is a focused check, not a
   comprehensive permission audit.
-- The project regression suite reported **111 passed**, including the existing browser
-  tests, against disposable databases; these tests do not all exercise this container.
+- The original container review included a regression run against disposable databases.
+  The subsequent release suite reported **113 passed**. The existing HTTPS demo also
+  answered a certificate-verified landing request with HTTP 200 during the release review.
+
+## Fresh ZIP deployment check
+
+A second local Compose project started from a fresh extraction of the release ZIP.
+It used newly generated secrets and a separate MongoDB volume. All four services
+reported healthy. The sample importer added two fictional registry entries. A
+certificate-verified HTTPS session registered one demo student, read the Mailpit
+message, verified the account, signed in with a Secure session cookie, and created
+and reopened a support request. The temporary containers and volume were removed at
+the end of the check.
 
 ## Pre-release checklist — all planned unless explicitly verified
 

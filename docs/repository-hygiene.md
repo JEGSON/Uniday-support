@@ -40,9 +40,8 @@ process. Deleting a file or rewriting history alone does not revoke a credential
   history filename review found that example and no other CSV or ZIP path.
 - MongoDB data for this project is kept in Docker volumes, outside the repository; no
   claim is made about every file that could be created elsewhere on the machine.
-- `.env.example` lists names and placeholders, not working passwords. A placeholder can
-  still pass the current production secret-length check; fixing that remains planned
-  in [hardening-review](hardening-review.md).
+- `.env.example` lists names and placeholders, not working passwords. Production mode rejects the
+  documented signing-key placeholder. The deployment generator creates its own secret.
 - UCI source, attribution, CC BY 4.0 licence and modifications are documented in
   [dataset-licence](dataset-licence.md).
 
@@ -54,6 +53,7 @@ are generic, and local agent-session snapshots use automated messages. `main`, `
 and several `feature/*` branches exist. The local `develop` branch was shown as one
 commit behind its cached `origin/develop`; no fetch or synchronization was performed.
 
-Stages 3–8 remain uncommitted on `feature/field-encryption`. The current work has not
-been pushed or merged by a pull request. A descriptive commit and pull-request review
-are **planned** when the user requests them; do not claim a completed PR for this work.
+The local and cached remote `feature/field-encryption` refs both pointed to `4385cb4`
+(`feat: encrypt case data and add secure local deployment`) at assessment review.
+That commit was one ahead of cached `origin/main`. A pull-request review and merge
+were still pending in the local evidence.

@@ -1,15 +1,28 @@
-# Uniday-support
+# Unidays Support
 
 A Flask and MongoDB application for securely managing university student support requests.
 
+## Project documentation
+
+| Area | Document |
+| --- | --- |
+| Requirements and planning | [Requirements](docs/01-requirements.md) · [Project plan and risks](docs/02-project-plan-risk.md) |
+| Security design | [Threat model](docs/03-threat-model.md) · [Design and editable diagrams](docs/04-design.md) · [Traceability](docs/05-traceability-matrix.md) |
+| Verification | [Implementation review](docs/implementation-review.md) · [Test results](docs/06-test-plan.md) · [Evaluation](docs/07-evaluation.md) · [Deployment](docs/08-deployment.md) |
+| Assessment | [Submission checklist](docs/10-submission.md) · [AI use statement](docs/09-ai-use.md) |
+
 ## Local verification demo
 
-Use Python 3.12 or newer with the dependencies in `requirements.txt`. Start the
-MongoDB and Mailpit containers with `docker compose up -d`, and run the app with
-`flask --app 'app:create_app' run`. Open it at http://127.0.0.1:5000; on some
-Macs `localhost` resolves to an IPv6 service that also uses port 5000. The local `.env` holds independent application
-and registry credentials, a session secret, and the configured `BASE_URL`; see
-`.env.example` for the required variable names. Never commit real credentials.
+For a fresh checkout, follow the [local HTTPS deployment guide](docs/08-deployment.md)
+to generate local secrets, start the services and import the sample registry. The
+guide also covers creating demonstration staff and administrator accounts.
+
+If you already have the development database users and credentials, use Python 3.12
+or newer and install `requirements.txt`. Start MongoDB and Mailpit with
+`docker compose up -d` and run `flask --app 'app:create_app' run`. Open
+http://127.0.0.1:5000. The development stack uses `.env.mongo` for database bootstrap
+credentials and `.env` for the application's connection strings, session secret,
+encryption key and `BASE_URL`. See `.env.example` for the application settings.
 
 For a local demonstration, `data/examples/student_registry.example.csv` contains
 synthetic records. Validate CSV or JSON with `python -m scripts.seed_registry FILE`;

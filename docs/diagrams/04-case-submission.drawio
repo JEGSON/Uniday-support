@@ -1,0 +1,98 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net">
+  <diagram id="04-case-submission" name="Student case submission">
+    <mxGraphModel grid="1" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="820" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="2" value="Student case submission" style="text;html=0;whiteSpace=wrap;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontColor=#203247;fontSize=25;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="35" y="20" width="1130" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="3" value="" style="edgeStyle=none;html=0;rounded=0;strokeColor=#203247;strokeWidth=1.5;fontColor=#203247;fontSize=13;labelBackgroundColor=#FFFFFF;endArrow=none;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125" y="155" as="sourcePoint" />
+            <mxPoint x="125" y="485" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="4" value="Student" style="rounded=1;arcSize=12;html=0;whiteSpace=wrap;fillColor=#F4F6F8;strokeColor=#8499AE;fontColor=#203247;fontSize=15;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="45" y="100" width="160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="5" value="" style="edgeStyle=none;html=0;rounded=0;strokeColor=#203247;strokeWidth=1.5;fontColor=#203247;fontSize=13;labelBackgroundColor=#FFFFFF;endArrow=none;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="441" y="155" as="sourcePoint" />
+            <mxPoint x="441" y="485" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="6" value="Flask case service" style="rounded=1;arcSize=12;html=0;whiteSpace=wrap;fillColor=#F4F6F8;strokeColor=#8499AE;fontColor=#203247;fontSize=15;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="361" y="100" width="160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="7" value="" style="edgeStyle=none;html=0;rounded=0;strokeColor=#203247;strokeWidth=1.5;fontColor=#203247;fontSize=13;labelBackgroundColor=#FFFFFF;endArrow=none;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="757" y="155" as="sourcePoint" />
+            <mxPoint x="757" y="485" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8" value="Cases database" style="rounded=1;arcSize=12;html=0;whiteSpace=wrap;fillColor=#F4F6F8;strokeColor=#8499AE;fontColor=#203247;fontSize=15;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="677" y="100" width="160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="9" value="" style="edgeStyle=none;html=0;rounded=0;strokeColor=#203247;strokeWidth=1.5;fontColor=#203247;fontSize=13;labelBackgroundColor=#FFFFFF;endArrow=none;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1073" y="155" as="sourcePoint" />
+            <mxPoint x="1073" y="485" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="10" value="Audit writer" style="rounded=1;arcSize=12;html=0;whiteSpace=wrap;fillColor=#F4F6F8;strokeColor=#8499AE;fontColor=#203247;fontSize=15;spacing=8;" vertex="1" parent="1">
+          <mxGeometry x="993" y="100" width="160" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="11" value="" style="edgeStyle=none;html=0;rounded=0;strokeColor=#203247;strokeWidth=1.5;fontColor=#203247;fontSize=13;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="125" y="201" as="sourcePoint" />
+            <mxPoint x="441" y="201" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="12" value="Submit category and description with CSRF" style="text;html=0;whiteSpace=wrap;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;fontColor=#203247;fontSize=13;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="125" y="165" width="316" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="13" value="" style="edgeStyle=none;html=0;rounded=0;strokeColor=#203247;strokeWidth=1.5;fontColor=#203247;fontSize=13;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="441" y="261" as="sourcePoint" />
+            <mxPoint x="757" y="261" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="14" value="Set owner and insert encrypted text" style="text;html=0;whiteSpace=wrap;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;fontColor=#203247;fontSize=13;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="441" y="225" width="316" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="15" value="" style="edgeStyle=none;html=0;rounded=0;strokeColor=#203247;strokeWidth=1.5;fontColor=#203247;fontSize=13;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="757" y="321" as="sourcePoint" />
+            <mxPoint x="441" y="321" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="16" value="Confirm insert with case reference" style="text;html=0;whiteSpace=wrap;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;fontColor=#203247;fontSize=13;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="441" y="285" width="316" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="17" value="" style="edgeStyle=none;html=0;rounded=0;strokeColor=#203247;strokeWidth=1.5;fontColor=#203247;fontSize=13;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="441" y="381" as="sourcePoint" />
+            <mxPoint x="1073" y="381" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="18" value="Append case_created with reference" style="text;html=0;whiteSpace=wrap;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;fontColor=#203247;fontSize=13;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="441" y="345" width="632" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="19" value="" style="edgeStyle=none;html=0;rounded=0;strokeColor=#203247;strokeWidth=1.5;fontColor=#203247;fontSize=13;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="441" y="441" as="sourcePoint" />
+            <mxPoint x="125" y="441" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="20" value="Redirect to the owner’s case view" style="text;html=0;whiteSpace=wrap;fillColor=none;strokeColor=none;align=center;verticalAlign=middle;fontColor=#203247;fontSize=13;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="125" y="405" width="316" height="31" as="geometry" />
+        </mxCell>
+        <mxCell id="21" value="Invalid fields return form errors. Storage failures return a retry message." style="text;html=0;whiteSpace=wrap;fillColor=none;strokeColor=none;align=left;verticalAlign=middle;fontColor=#203247;fontSize=14;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="48" y="507" width="1100" height="45" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

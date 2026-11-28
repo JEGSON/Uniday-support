@@ -29,8 +29,8 @@ def create_app():
     # Enable only behind the configured nginx proxy, which overwrites these headers.
     if os.environ.get('TRUST_PROXY') == '1':
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
-    if production and (not key or len(key) < 32):
-        raise RuntimeError('A strong SECRET_KEY is required in production.')
+    if production and (not key or len(key) < 32 or key == 'REPLACE_WITH_A_LONG_RANDOM_SECRET'):
+        raise RuntimeError('Set a generated SECRET_KEY before starting in production mode.')
     # Ephemeral key is for local review only. Production must load a persistent,
     # securely managed key and use appropriately configured secure cookies/TLS.
     app.config.update(SECRET_KEY=key or secrets.token_hex(32), MAX_CONTENT_LENGTH=16384,

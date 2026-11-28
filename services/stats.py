@@ -6,7 +6,10 @@ def get_admin_overview(user):
     if not getattr(user, 'is_authenticated', False) or getattr(user, 'role', None) != 'admin':
         raise PermissionError('Administrator access required.')
     # Grouping happens inside MongoDB: no individual case is returned to Flask.
-    pipeline = [{'$group': {'_id': {'status': '$status', 'category': '$category'}, 'count': {'$sum': 1}}}]
+    pipeline = [
+        {'$match': {'archived': {'$ne': True}}},
+        {'$group': {'_id': {'status': '$status', 'category': '$category'}, 'count': {'$sum': 1}}},
+    ]
     groups = list(db.get_stats_cases().aggregate(pipeline))
     labels = {'Wellbeing': 'Personal support', 'Disability': 'Personal support',
               'Academic': 'Study support', 'Financial': 'Practical support',

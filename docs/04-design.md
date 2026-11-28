@@ -1,5 +1,18 @@
 # 04 — Design
 
+## Diagrams
+
+The editable draw.io files open in diagrams.net. Each diagram describes the local
+demonstration.
+
+| Diagram | What it shows |
+| --- | --- |
+| [Data flow and trust boundaries](diagrams/01-data-flow.drawio) | Browser, HTTPS proxy, Flask, each database, Mailpit and CLI. |
+| [UML use cases by role](diagrams/02-use-cases.drawio) | Student, staff, administrator and operator actions. |
+| [Registration and verification](diagrams/03-student-verification.drawio) | Registry claim, inactive account, local mail and atomic activation. |
+| [Student case submission](diagrams/04-case-submission.drawio) | Owner derivation, encryption, insert and audit event. |
+| [Staff case update](diagrams/05-staff-case-update.drawio) | Assignment and expected version check, update, or conflict. |
+
 ## Components and data boundaries
 
 The following UML is a conceptual view of current modules, not a claim that every box
@@ -81,7 +94,7 @@ sequenceDiagram
 | See unassigned queue metadata | No | Yes; claim required for detail | Aggregate metadata only |
 | View/update assigned case and private notes | No | Yes, assigned cases only | No |
 | Archive/reassign a case | No | Yes, assigned case, version and CSRF | No |
-| View case counts | No | No | Yes, aggregated |
+| View case counts | No | No | Yes, aggregated across unarchived cases |
 | View user list and audit timeline | No | No | Yes, limited fields and separate audit reader |
 | Deactivate/reactivate eligible users; demote eligible staff to student | No | No | Yes, subject to server checks; never modify an admin through this UI |
 | Create privileged account or promote in web UI | No | No | No; operator uses CLI |
@@ -90,21 +103,38 @@ Admin reactivation requires the corresponding identity-verification flags; user 
 is limited to 100 entries. The controls apply to the running application; database or
 host operators are more privileged.
 
+## Data storage
+
+MongoDB fits the case record because status, version, assignment and bounded
+updates can change in one document operation. A relational database such as
+SQLite was a workable local alternative. The selected design favours MongoDB's
+conditional document writes and separate collection permissions. It still needs
+explicit field validation, limits and indexes.
+
+- **Separate stores.** `auth_db` holds accounts and token digests, `registry_db`
+  holds trusted identity and claim state, `cases_db` holds cases, and `audit_db`
+  holds events. Separate users reduce the permissions attached to each connection.
+  Flask holds several connections, so an app-process compromise crosses those
+  logical boundaries.
+- **Query and growth.** Unique identities and case references support lookups.
+  Case queues and audit views use filters, and admin output aggregates inside
+  MongoDB. Growing request threads, queue reads and aggregate scans still need
+  capacity and index measurement. Pagination for case queues and a measured
+  retention policy are **planned**.
+- **Availability.** A replica set would support multi-document transactions and
+  improve service recovery. The demo uses a standalone node and single worker.
+  Shared rate limiting and infrastructure resilience are **planned**.
+
 ## Decisions and rejected alternatives
 
-1. **Argon2id over fast SHA-256 for passwords:** it increases the cost of offline
-   guessing. It uses resources on each sign-in, so limits remain important. Token
-   hashes use SHA-256 because tokens are randomly generated rather than human chosen.
-2. **Owner/assignment predicates over hidden controls:** they enforce the boundary at
-   the data access layer. Opaque references add resistance to guessing but do not
-   replace authorisation.
-3. **Fernet per text item over plaintext:** protects text from a database-only reader
-   without the key; it still exposes metadata and does not protect a compromised app.
-4. **Conditional version writes over last-write-wins:** avoids silent overwrites; users
-   must refresh and retry on conflicts.
-5. **Registry plus local Mailpit over fabricated identity proof:** supports a free demo;
-   it is not an institutional identity or delivery system.
-6. **Separate audit writer and reader over one shared audit identity:** reduces routine
-   write privileges of the viewer; it does not provide durable or tamper-proof logging.
+| Decision | Alternative considered | Reason and remaining cost |
+| --- | --- | --- |
+| Argon2id for passwords | Fast SHA-256 | Raises the cost of offline password guessing. Verification consumes memory, so attempt limits matter. SHA-256 is used for random verification tokens. |
+| Owner and assignment predicates | Hide links in templates | Enforces access in queries even for direct requests. Queue access remains useful through a limited projection. |
+| Fernet for case text | Plaintext, or database-side storage encryption alone | Protects selected text against a database reader without the key. Status and dates remain queryable. |
+| Conditional version writes | Last write wins | A stale form cannot overwrite a recent change. Staff refresh and retry after a conflict. |
+| Registry and Mailpit for the demo | Institutional SSO | Demonstrates the identity flow with local tools and fictional data. Real verification is planned. |
+| Separate audit reader and writer | Shared read-write identity | The web viewer cannot edit events. Best-effort delivery can lose events during an outage. |
+| Retained archive | Permanent deletion from the staff view | Keeps the record for accountability and removes it from user views and workload counts. A policy for later disposal is planned. |
 
-See [07-evaluation](07-evaluation.md) for residual risks and limitations.
+See [07-evaluation](07-evaluation.md) for remaining risks and production alternatives.

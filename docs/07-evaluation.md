@@ -4,17 +4,27 @@
 
 The local prototype demonstrates role-aware case handling, owner and assignment
 checks, private-note separation, authenticated encryption of case text, and a
-registry/email-verification workflow. The Stage 4 run reported 105 passing automated
-tests and 86.16% statement coverage on the measured application modules. Four focused
-hardening tests passed later in a separate run. These are useful regression evidence,
-not a production certification, complete security assessment, accessibility result or
-proof of legal compliance. Detailed methods and gaps are in [06-test-plan](06-test-plan.md).
+registry/email-verification workflow. The 28 November 2026 release verification run
+reported 113 passing automated tests and 86.40% statement coverage on the measured
+application modules. Detailed methods and gaps are in [06-test-plan](06-test-plan.md).
 
 The project draws on ASVS as a verification framework and the OWASP Top 10 as an
 awareness taxonomy; referencing them does **not** establish full ASVS compliance. The
 15-character minimum for single-factor passwords, blocklist and lack of composition
 rules are informed by NIST SP 800-63B-4; this project does **not** claim NIST
 conformance or an authentication assurance level.
+
+## How well the controls worked
+
+| Threat | Evidence and outcome | Remaining cost or risk |
+| --- | --- | --- |
+| T-01 and T-09 Credential guessing and repeated requests | TC-01 and TC-09 exercise Argon2id verification, generic failure, limits and lockout. | Password hashing costs CPU and memory. Account limits can inconvenience legitimate students and the IP counters are local to one worker. |
+| T-02 and T-11 Registry impersonation and token replay | TC-02 verifies the registry claim and single-use link in a local mailbox. | A mailbox or registry error can still undermine identity assurance. Separate records on standalone MongoDB need reconciliation after a crash. |
+| T-03 and T-04 Cross-account and cross-assignment access | TC-03 and TC-04 show ownership and assignment checks and private-note isolation. | Staff still need enough metadata to triage. The unassigned queue deliberately exposes a limited view. |
+| T-05 Stale or forged case updates | TC-05 shows conditional version checks, CSRF and archive behaviour. | Staff must refresh after a conflict. Retained archives still need a disposal policy. |
+| T-06 and T-13 Stored text disclosure and key loss | TC-06 shows that stored case text is encrypted and altered or misplaced ciphertext fails to decrypt. | Key exposure can reveal text. Lost keys prevent recovery. Metadata remains readable for workflow queries. |
+| T-07 Forged role or query | TC-07 checks that the server owns role and case state and validates query inputs. | New entry points need the same checks, including operator scripts. |
+| T-08 and T-14 Missing or changed audit events | TC-08 records selected actions and validates access. Separate MongoDB role checks were recorded in the deployment review. | Best-effort audit can leave a gap after a successful case write. Privileged operators remain part of the trust model. |
 
 ## Residual risks and trade-offs
 
@@ -42,9 +52,22 @@ conformance or an authentication assurance level.
 - **Availability and service expectation:** the local prototype is not monitored and
   is not suitable for urgent requests. Denial-of-service, recovery and organisational
   support arrangements have not been established.
-- **Usability and accessibility:** browser tests cover three journeys, but keyboard,
-  screen-reader, 360px and contrast reviews are planned; no accessibility conformance
-  is claimed. Privacy labels and neutral messages should be evaluated with users.
+- **Usability and accessibility:** the release browser checks covered 360px layouts,
+  selected keyboard interactions and solid colour pairs. Screen readers, zoom and
+  further browser combinations are planned. Privacy labels and neutral messages
+  should be evaluated with users.
+
+## Alternatives for a real deployment
+
+| Alternative | Benefit | Cost or decision still needed |
+| --- | --- | --- |
+| Institutional SSO and WebAuthn | Use university identity and support phishing-resistant sign-in. | Needs institutional approval, account lifecycle integration, recovery and accessibility testing. Planned. |
+| MongoDB client-side field-level encryption (CSFLE) | Move encryption policy into driver configuration and use managed key separation. | Requires key management, deployment changes, compatibility checks and migration. Planned. |
+| Redis-backed limits and server-side sessions | Share abuse controls across workers and revoke sessions after logout. | Adds infrastructure and a new availability dependency. Planned. |
+| MongoDB replica set | Allow transactions where registry, account and audit changes must stay consistent. | Adds operational overhead, recovery tests and monitoring. Planned. |
+
+No throughput or response-time benchmark was recorded. The performance trade-offs
+above describe design costs and identify what a staged load test should measure.
 
 ## Ethical and data-protection reflection
 

@@ -1,10 +1,9 @@
 # Case management security verification
 
-Run completed on 28 November 2026: **105 passed**, including three Playwright browser
-journeys and integration tests using
-disposable MongoDB databases and the local Mailpit service. The tests delete their
-temporary databases after use. The results below describe the automated tests, not a
-formal security assessment. Test cases and text are fictional.
+The release verification run on 28 November 2026 reported **113 passed**, including
+three Playwright browser journeys and integration tests using disposable MongoDB
+databases and the local Mailpit service. The tests delete their temporary databases
+after use. Test cases and text are fictional.
 
 | Test | Requirement | STRIDE category | Result |
 | --- | --- | --- | --- |
@@ -29,6 +28,8 @@ The mongosh test invokes the shell automatically against a throwaway database; i
 a manual inspection of the live database. The checks prove that tested documents do not
 contain the markers, not that every storage artifact is plaintext-free.
 
+The release suite also verifies that archived cases are excluded from admin workload counts and that production mode refuses the example signing key.
+
 To repeat the suite, activate the project environment, set `TEST_MONGODB_URI` to a
 local MongoDB identity allowed to create and drop disposable databases, then run:
 
@@ -46,17 +47,18 @@ this is not a production least-privilege example. Without the flags or test data
 checks are skipped; a green result with skips is not equivalent to the run above.
 
 The coverage target is **70% statement coverage** for `app`, `db` and `services`.
-The run achieved **86.16%**. This does not cover every branch, script or UI state and
+The run achieved **86.40%**. This does not cover every branch, script or UI state and
 is not a measure of security completeness.
 
 ## Automated security tools
 
 Bandit 1.9.4 scanned `app.py`, `db.py`, `services` and `scripts`: **10 findings**
-(nine low, one medium). No finding was suppressed. Review of every occurrence:
+(nine low, one medium) in both the original scan and the assessment review rerun.
+No finding was suppressed. Review of every occurrence:
 
 | Finding | Location | Review and remaining risk |
 | --- | --- | --- |
-| B105 low | `app.py:129`, `app.py:139` | Empty verification-token placeholders, not credentials. No action needed. |
+| B105 low | `app.py:134`, `app.py:144` | Empty verification-token placeholders, not credentials. No action needed. |
 | B311 low | `scripts/seed_cases.py:81` | Seeded pseudorandom generator produces fictional fixture content; opaque references use `secrets`. Do not use it for secrets. |
 | B105 low | `services/audit_viewer.py:11` | Human-readable expired-link event text, not a token. |
 | B105 low | `services/enrollment.py:34`, `services/enrollment.py:36` | Initial `password_hash` is `None` until the mailbox owner completes verification; not a hardcoded password. |
@@ -64,10 +66,20 @@ Bandit 1.9.4 scanned `app.py`, `db.py`, `services` and `scripts`: **10 findings*
 | B105 low | `services/registry.py:15` (two occurrences) | Constant validation-only placeholder and confirmation, never assigned as a user credential. |
 | B105 low | `services/users.py:53` | Password mismatch error message, not a password. |
 
-`pip-audit 2.10.1 -r requirements.txt` reported **no known vulnerabilities** on this
-run. It covers pinned application requirements and their resolved dependencies, not
-every package in the development environment or unknown vulnerabilities. Repeat both
-checks before release; their results change as code and advisories change.
+`pip-audit 2.10.1 -r requirements.txt -r requirements-deploy.txt` found no
+known vulnerabilities in 35 resolved packages on the release review run. The
+separate local tooling scan reported four records for two distinct issues in
+pip 26.1. These affect the development installer rather than the declared app
+dependencies.
+
+| Finding | Why it matters | Follow-up |
+| --- | --- | --- |
+| PYSEC-2026-196 / CVE-2026-8643 (reported twice) | A malformed package entry-point name could result in an installation write outside the expected script directory. | Update the local installer to pip 26.2 or later and use trusted sources. |
+| PYSEC-2026-3721 / CVE-2026-13346 (reported twice) | Encoded package URLs from an untrusted index can affect where downloaded files are installed. | Update the local installer to pip 26.2 or later and keep package indexes trusted. |
+
+These scans use the advisory data available at the time. The requirements scan
+covers the Python packages, including Gunicorn. Container image components
+require a separate scan.
 
 ## Residual risks and scope
 

@@ -60,7 +60,6 @@ def test_admin_user_changes_and_audit(context):
 
 def test_overview_never_returns_case_content(context):
     app, database = context
-    from datetime import datetime, timezone
     admin_id = ObjectId()
     database.users.insert_one({'_id': admin_id, 'role': 'admin', 'is_active': True})
     database.cases.insert_one({'status': 'Received', 'category': 'Wellbeing', 'student_updates': [{'text': 'uniquedescriptionmarker'}], 'staff_notes': [{'text': 'uniquestaffnotemarker'}]})
@@ -71,6 +70,23 @@ def test_overview_never_returns_case_content(context):
     page = client.get('/admin/home')
     assert page.status_code == 200
     assert b'uniquedescriptionmarker' not in page.data and b'uniquestaffnotemarker' not in page.data
+
+
+def test_admin_workload_excludes_archived_cases(context):
+    from services.stats import get_admin_overview
+
+    app, database = context
+    admin = User({'_id': ObjectId(), 'role': 'admin'})
+    database.cases.insert_many([
+        {'status': 'Awaiting Student', 'category': 'Academic'},
+        {'status': 'Awaiting Student', 'category': 'Disability', 'archived': True},
+    ])
+    with app.app_context():
+        overview = get_admin_overview(admin)
+    assert overview['open_requests'] == 1
+    assert overview['awaiting_reply'] == 1
+    assert [row['label'] for row in overview['categories']] == ['Study support']
+    assert database.cases.count_documents({'archived': True}) == 1
 
 
 def test_deactivation_blocks_existing_session_on_next_request(context):

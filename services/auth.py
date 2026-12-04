@@ -20,6 +20,7 @@ class User(UserMixin):
 
 
 def load_user(user_id):
+    """Restore only an active account from the signed-in session identifier."""
     if not isinstance(user_id, str) or not ObjectId.is_valid(user_id):
         return None
     document = db.get_users().find_one({'_id': ObjectId(user_id), 'is_active': True})
@@ -27,6 +28,7 @@ def load_user(user_id):
 
 
 def authenticate(identifier, password):
+    """Check a login without revealing whether an account identifier exists."""
     if not isinstance(identifier, str) or len(identifier) > 254 or not isinstance(password, str):
         return None
     identifier = identifier.strip()
@@ -37,6 +39,7 @@ def authenticate(identifier, password):
     now = datetime.now(timezone.utc)
     eligible = bool(user and user.get('is_active') is True and user.get('password_hash')
                     and (not user.get('locked_until') or user['locked_until'] <= now))
+    # Use the same password-hash work for unknown, inactive and locked accounts.
     valid = verify_password(user['password_hash'] if eligible else _DUMMY_HASH, password)
     if not eligible:
         return None

@@ -14,12 +14,14 @@ EVENTS = {'login_success': 'signed in', 'login_failure': 'sign-in was unsuccessf
           'student_reply': 'replied to a case',
           'case_message': 'sent a case update', 'case_note': 'added a private note',
           'case_status': 'changed case status', 'case_archive': 'archived a case',
+          'case_deleted': 'deleted an unassigned case', 'case_delete_denied': 'was denied case deletion',
           'case_reassign': 'reassigned a case',
           'user_activated': 'activated an account', 'user_deactivated': 'deactivated an account',
           'role_changed': 'changed an account role', 'admin_action_denied': 'an admin action was denied'}
 
 
 def _date(value):
+    """Accept only an exact calendar date for audit filters."""
     if not isinstance(value, str) or len(value) != 10:
         return None
     try:
@@ -30,6 +32,7 @@ def _date(value):
 
 
 def get_events(user, filters):
+    """Return a page of known event types through the read-only audit identity."""
     if not getattr(user, 'is_authenticated', False) or getattr(user, 'role', None) != 'admin':
         raise PermissionError('Administrator access required.')
     query = {}

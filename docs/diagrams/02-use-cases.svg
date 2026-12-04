@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400px" height="1640px" viewBox="0 0 1200 820">
+<rect width="1200" height="820" fill="#ffffff"/>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#203247"/></marker></defs>
+<style>text{font-family:Arial,Helvetica,sans-serif}.line{stroke:#203247;stroke-width:2;fill:none}.edge-label{font-size:13px;fill:#203247;text-anchor:middle}.node-label{fill:#203247;text-anchor:middle}.sys{fill:#fff;stroke:#8093a7;stroke-width:1.5;stroke-dasharray:7 5}.usecase{fill:#e8f2fd;stroke:#8499ae;stroke-width:1.5}.actor{stroke:#203247;stroke-width:2;fill:none}</style>
+<path d="M 133.24 208 L 260 208 L 260 225.5 L 290.8 225.5" class="line" marker-end="url(#arrow)"/>
+<path d="M 133.24 208 L 260 208 L 260 225.5 L 489.7 225.5" class="line" marker-end="url(#arrow)"/>
+<path d="M 133.24 208 L 260 208 L 260 225.5 L 688.6 225.5" class="line" marker-end="url(#arrow)"/>
+<path d="M 133.24 356 L 260 356 L 260 373.5 L 290.8 373.5" class="line" marker-end="url(#arrow)"/>
+<path d="M 133.24 356 L 260 356 L 260 373.5 L 489.7 373.5" class="line" marker-end="url(#arrow)"/>
+<path d="M 133.24 356 L 260 356 L 260 373.5 L 688.6 373.5" class="line" marker-end="url(#arrow)"/>
+<path d="M 133.24 502 L 260 502 L 260 519.5 L 290.8 519.5" class="line" marker-end="url(#arrow)"/>
+<path d="M 133.24 502 L 260 502 L 260 519.5 L 489.7 519.5" class="line" marker-end="url(#arrow)"/>
+<path d="M 133.24 502 L 260 502 L 260 519.5 L 688.6 519.5" class="line" marker-end="url(#arrow)"/>
+<path d="M 133.24 651 L 260 651 L 260 668.5 L 290.8 668.5" class="line" marker-end="url(#arrow)"/>
+<path d="M 133.24 208 L 260 208 L 260 225.5 L 887.5 225.5" class="line" marker-end="url(#arrow)"/>
+<text x="37.3" y="48.75" font-size="25px" fill="#203247" font-weight="bold" text-anchor="start">Use cases by role</text>
+<rect x="241.66" y="100.0" width="881.4" height="665.0" rx="10" fill="none" stroke="#8093A7" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="253.66" y="122.9" font-size="14px" fill="#203247" font-weight="bold" text-anchor="start">Unidays Support</text>
+<circle cx="119.19999999999999" cy="190.0" r="7" class="actor"/><path d="M119.19999999999999 197.0 v20 M107.19999999999999 204.0 h24 M119.19999999999999 217.0 l-10 14 M119.19999999999999 217.0 l10 14" class="actor"/>
+<text x="119.2" y="252.4" font-size="14px" fill="#203247" font-weight="normal" text-anchor="middle">Student</text>
+<ellipse cx="379.72" cy="225.5" rx="88.92" ry="32.5" class="usecase"/>
+<text x="379.72" y="221.15" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Register and</text>
+<text x="379.72" y="240.35" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">verify email</text>
+<ellipse cx="578.62" cy="225.5" rx="88.92" ry="32.5" class="usecase"/>
+<text x="578.62" y="221.15" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Submit a support</text>
+<text x="578.62" y="240.35" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">request</text>
+<ellipse cx="777.52" cy="225.5" rx="88.92" ry="32.5" class="usecase"/>
+<text x="777.52" y="221.15" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Track own case and</text>
+<text x="777.52" y="240.35" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">reply</text>
+<text x="119.2" y="400.4" font-size="14px" fill="#203247" font-weight="normal" text-anchor="middle">Support staff</text>
+<ellipse cx="379.72" cy="373.5" rx="88.92" ry="32.5" class="usecase"/>
+<text x="379.72" y="369.15" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Claim an</text>
+<text x="379.72" y="388.35" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">unassigned case</text>
+<ellipse cx="578.62" cy="373.5" rx="88.92" ry="32.5" class="usecase"/>
+<text x="578.62" y="369.15" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Update an assigned</text>
+<text x="578.62" y="388.35" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">case</text>
+<ellipse cx="777.52" cy="373.5" rx="88.92" ry="32.5" class="usecase"/>
+<text x="777.52" y="359.55" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Reassign or</text>
+<text x="777.52" y="378.75" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">archive an</text>
+<text x="777.52" y="397.95" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">assigned case</text>
+<text x="119.2" y="546.4" font-size="14px" fill="#203247" font-weight="normal" text-anchor="middle">Administrator</text>
+<ellipse cx="379.72" cy="519.5" rx="88.92" ry="32.5" class="usecase"/>
+<text x="379.72" y="515.15" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">View aggregate</text>
+<text x="379.72" y="534.35" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">workload</text>
+<ellipse cx="578.62" cy="519.5" rx="88.92" ry="32.5" class="usecase"/>
+<text x="578.62" y="515.15" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Manage eligible</text>
+<text x="578.62" y="534.35" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">accounts</text>
+<ellipse cx="777.52" cy="519.5" rx="88.92" ry="32.5" class="usecase"/>
+<text x="777.52" y="515.15" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Read the audit</text>
+<text x="777.52" y="534.35" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">timeline</text>
+<text x="119.2" y="695.4" font-size="14px" fill="#203247" font-weight="normal" text-anchor="middle">Operator</text>
+<ellipse cx="379.72" cy="668.5" rx="88.92" ry="32.5" class="usecase"/>
+<text x="379.72" y="654.55" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Provision staff</text>
+<text x="379.72" y="673.75" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">and admin</text>
+<text x="379.72" y="692.95" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">identities by CLI</text>
+<text x="259.6" y="138.9" font-size="14px" fill="#203247" font-weight="normal" text-anchor="start">All web roles sign in before using protected routes.</text>
+<ellipse cx="976.42" cy="225.5" rx="88.92" ry="32.5" class="usecase"/>
+<text x="976.42" y="212.48" font-size="14px" fill="#203247" font-weight="normal" text-anchor="middle">Delete own</text>
+<text x="976.42" y="230.4" font-size="14px" fill="#203247" font-weight="normal" text-anchor="middle">unclaimed,</text>
+<text x="976.42" y="248.32" font-size="14px" fill="#203247" font-weight="normal" text-anchor="middle">untouched request</text>
+<text x="290.8" y="292.55" font-size="13px" fill="#536579" font-weight="normal" text-anchor="start">Only the student&#x27;s own new case, if unassigned and without staff notes.</text>
+</svg>

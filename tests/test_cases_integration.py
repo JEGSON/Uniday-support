@@ -3,6 +3,7 @@ import os
 import re
 import time
 import uuid
+from datetime import datetime, timezone
 from unittest.mock import patch
 
 import pytest
@@ -12,6 +13,7 @@ from pymongo import MongoClient
 from app import create_app
 from services.auth import User
 from services import cases
+from services.case_crypto import encrypt_text
 
 
 @pytest.fixture
@@ -73,6 +75,57 @@ def test_student_form_persists_and_other_student_gets_404(setup_cases):
     with patch('services.auth.load_user', return_value=second):
         assert client.get(result.location).status_code == 404
         assert b'Test only' not in client.get('/student/home').data
+
+
+def test_student_can_delete_only_own_unassigned_new_case(setup_cases):
+    app, collection = setup_cases
+    owner = User({'_id': ObjectId(), 'role': 'student'})
+    other = User({'_id': ObjectId(), 'role': 'student'})
+    accounts = {owner.id: owner, other.id: other}
+    app.login_manager.user_loader(lambda uid: accounts.get(uid))
+    app.extensions['audit_writer'] = collection.database.client
+    app.config['MONGODB_AUDIT_DB'] = collection.database.name
+    client = app.test_client()
+
+    with app.app_context():
+        deletable = cases.create_student_case(owner, 'Academic', 'Private text to remove', False)
+        claimed = cases.create_student_case(owner, 'Wellbeing', 'Keep this case', False)
+        assert cases.claim_case(User({'_id': ObjectId(), 'role': 'staff'}), claimed)
+        noted = cases.create_student_case(owner, 'Financial', 'Keep its history', False)
+        note = {'at': datetime.now(timezone.utc), 'text': encrypt_text('Fictional note', noted, 'staff_notes')}
+        collection.update_one({'reference': noted}, {'$set': {'staff_notes': [note]}})
+        unclaimed = cases.create_student_case(owner, 'Academic', 'Keep the unclaimed request', False)
+
+    with client.session_transaction() as session:
+        session.update(_user_id=owner.id, _fresh=True, last_activity=time.time())
+    detail_path = '/student/requests/' + deletable
+    page = client.get(detail_path).get_data(as_text=True)
+    assert 'Delete request' in page
+    csrf = re.search(r'name="csrf_token" value="([^"]+)"', page).group(1)
+    delete_path = detail_path + '/delete'
+    assert client.post(delete_path).status_code == 400
+    response = client.post(delete_path, data={'csrf_token': csrf})
+    assert response.status_code == 302 and response.location.endswith('/student/home')
+    assert collection.find_one({'reference': deletable}) is None
+    event = collection.database.events.find_one({'event_type': 'case_deleted', 'case_reference': deletable})
+    assert event and event['user_id'] == owner.id
+    assert 'Private text to remove' not in repr(event)
+    assert b'encrypted case text were deleted' in client.get(response.location).data
+    assert b'encrypted case text were deleted' not in client.get(response.location + '?deleted=1').data
+
+    with app.app_context():
+        assert not cases.delete_student_case(owner, claimed)
+        assert not cases.delete_student_case(owner, noted)
+        assert collection.find_one({'reference': claimed}) is not None
+        assert collection.find_one({'reference': noted}) is not None
+
+    with client.session_transaction() as session:
+        session.update(_user_id=other.id, _fresh=True, last_activity=time.time())
+    denied = client.post('/student/requests/' + unclaimed + '/delete', data={'csrf_token': csrf})
+    assert denied.status_code == 409 and b'Keep the unclaimed request' not in denied.data
+    assert collection.find_one({'reference': unclaimed}) is not None
+    denied_event = collection.database.events.find_one({'event_type': 'case_delete_denied'})
+    assert denied_event and 'case_reference' not in denied_event
 
 
 def test_concurrent_claims_and_assigned_access(setup_cases):

@@ -18,5 +18,24 @@
       <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label class="sr-only" for="reply">Your reply</label><textarea id="reply" name="reply" rows="5" maxlength="3000" required {% if reply_error %}aria-invalid="true"{% endif %}>{{ request.form.get('reply', '') }}</textarea><button class="button" type="submit">Save reply →</button></form>
     </section>
   {% endif %}
+  {% if case.can_delete %}
+    <section class="student-delete-area" aria-labelledby="delete-request-title">
+      <h2 id="delete-request-title">Changed your mind?</h2>
+      <p>You can remove this request while it is still new and no support officer has claimed it.</p>
+      <button type="button" class="student-delete" data-open-dialog="delete-request-dialog" hidden>Delete request</button>
+      <noscript><p class="student-delete-help">Enable JavaScript to confirm the deletion, or contact the support team for help.</p></noscript>
+      <dialog id="delete-request-dialog" class="student-delete-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-copy">
+        <h2 id="delete-dialog-title">Permanently delete this request?</h2>
+        <p id="delete-dialog-copy">This removes the request and its encrypted conversation from the case database. A limited, content-free audit entry may remain for accountability. You cannot undo this deletion.</p>
+        <form method="post" action="{{ url_for('student_delete_request', reference=case.reference) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="student-delete-actions">
+            <button type="button" class="button button-secondary" data-close-dialog autofocus>Keep request</button>
+            <button type="submit" class="student-delete">Permanently delete</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
+  {% endif %}
 </div>
 {% endblock %}

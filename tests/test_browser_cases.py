@@ -93,6 +93,35 @@ def test_browser_student_cannot_open_another_students_case(browser_app):
     page.close()
 
 
+def test_browser_student_withdraws_request_with_mobile_keyboard(browser_app):
+    from playwright.sync_api import expect
+
+    app, database, users, password, browser, base = browser_app
+    with app.app_context():
+        reference = cases.create_student_case(User(users['student-one']), 'Academic', 'Fictional withdrawal', False)
+    page = browser.new_page(viewport={'width': 360, 'height': 800})
+    sign_in(page, base, users['student-one'], password)
+    page.goto(base + '/student/requests/' + reference)
+    trigger = page.get_by_role('button', name='Delete request', exact=True)
+    dialog = page.get_by_role('dialog', name='Permanently delete this request?')
+
+    trigger.focus()
+    page.keyboard.press('Enter')
+    expect(dialog).to_be_visible()
+    expect(dialog.get_by_role('button', name='Keep request')).to_be_focused()
+    assert page.evaluate('document.documentElement.scrollWidth') == 360
+    page.keyboard.press('Escape')
+    expect(dialog).to_be_hidden()
+    expect(trigger).to_be_focused()
+    assert database.cases.count_documents({'reference': reference}) == 1
+
+    page.keyboard.press('Enter')
+    dialog.get_by_role('button', name='Permanently delete', exact=True).press('Enter')
+    expect(page.get_by_text('The request and its encrypted case text were deleted.', exact=False)).to_be_visible()
+    assert database.cases.count_documents({'reference': reference}) == 0
+    page.close()
+
+
 def test_browser_staff_note_does_not_reach_student(browser_app):
     app, _, users, password, browser, base = browser_app
     with app.app_context():

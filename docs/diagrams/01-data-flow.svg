@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400px" height="1580px" viewBox="0 0 1200 790">
+<rect width="1200" height="790" fill="#ffffff"/>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#203247"/></marker></defs>
+<style>text{font-family:Arial,Helvetica,sans-serif}.line{stroke:#203247;stroke-width:2;fill:none}.edge-label{font-size:13px;fill:#203247;text-anchor:middle}.node-label{fill:#203247;text-anchor:middle}.sys{fill:#fff;stroke:#8093a7;stroke-width:1.5;stroke-dasharray:7 5}.usecase{fill:#e8f2fd;stroke:#8499ae;stroke-width:1.5}.actor{stroke:#203247;stroke-width:2;fill:none}</style>
+<path d="M 207.5 203 L 630 203" class="line" marker-end="url(#arrow)"/>
+<rect x="361.15" y="174" width="117.7" height="22" rx="3" fill="#fff" opacity=".96"/>
+<text x="420" y="189.2" font-size="12px" fill="#203247" font-weight="normal" text-anchor="middle">HTTPS and session</text>
+<path d="M 630 203 L 573 384" class="line" marker-end="url(#arrow)"/>
+<rect x="673.35" y="304" width="93.3" height="22" rx="3" fill="#fff" opacity=".96"/>
+<text x="720" y="319.2" font-size="12px" fill="#203247" font-weight="normal" text-anchor="middle">Internal HTTP</text>
+<path d="M 573 384 L 750 350 L 750 280 L 1140 280 L 1140 203 L 1007.5 203" class="line" marker-end="url(#arrow)"/>
+<rect x="902.5" y="267" width="75" height="22" rx="3" fill="#fff" opacity=".96"/>
+<text x="940" y="282.2" font-size="12px" fill="#203247" font-weight="normal" text-anchor="middle">Local SMTP</text>
+<path d="M 1007.5 203 L 1007 266 L 207 266 L 207.5 203" class="line" marker-end="url(#arrow)" stroke-dasharray="6 4"/>
+<rect x="285.4" y="256" width="209.2" height="38" rx="3" fill="#fff" opacity=".96"/>
+<text x="390" y="271.52" font-size="12px" fill="#203247" font-weight="normal" text-anchor="middle">Verification link in local</text>
+<text x="390" y="286.88" font-size="12px" fill="#203247" font-weight="normal" text-anchor="middle">inbox</text>
+<path d="M 573 384 L 187.5 638.5" class="line" marker-end="url(#arrow)"/>
+<rect x="198.35" y="524" width="93.3" height="22" rx="3" fill="#fff" opacity=".96"/>
+<text x="245" y="539.2" font-size="12px" fill="#203247" font-weight="normal" text-anchor="middle">Account state</text>
+<path d="M 573 384 L 457.5 638.5" class="line" marker-end="url(#arrow)"/>
+<rect x="455.3" y="524" width="99.4" height="22" rx="3" fill="#fff" opacity=".96"/>
+<text x="505" y="539.2" font-size="12px" fill="#203247" font-weight="normal" text-anchor="middle">Registry claim</text>
+<path d="M 573 384 L 727.5 638.5" class="line" marker-end="url(#arrow)"/>
+<rect x="610" y="516" width="260" height="38" rx="3" fill="#fff" opacity=".96"/>
+<text x="740" y="531.52" font-size="12px" fill="#203247" font-weight="normal" text-anchor="middle">Case reads, updates and</text>
+<text x="740" y="546.88" font-size="12px" fill="#203247" font-weight="normal" text-anchor="middle">conditional delete</text>
+<path d="M 573 384 L 997.5 638.5" class="line" marker-end="url(#arrow)"/>
+<rect x="875" y="516" width="260" height="38" rx="3" fill="#fff" opacity=".96"/>
+<text x="1005" y="531.52" font-size="12px" fill="#203247" font-weight="normal" text-anchor="middle">Content-free audit events,</text>
+<text x="1005" y="546.88" font-size="12px" fill="#203247" font-weight="normal" text-anchor="middle">including delete</text>
+<text x="35" y="48.75" font-size="25px" fill="#203247" font-weight="bold" text-anchor="start">Data flow and trust boundaries</text>
+<text x="35" y="82.9" font-size="14px" fill="#203247" font-weight="normal" text-anchor="start">Local HTTPS demo • Database names are separate logical stores</text>
+<rect x="35.0" y="115.0" width="755.0" height="140.0" rx="10" fill="none" stroke="#8093A7" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="47" y="137.9" font-size="14px" fill="#203247" font-weight="bold" text-anchor="start">B1 Browser and HTTPS entry</text>
+<rect x="845.0" y="115.0" width="315.0" height="140.0" rx="10" fill="none" stroke="#8093A7" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="857" y="137.9" font-size="14px" fill="#203247" font-weight="bold" text-anchor="start">B6 Development mail</text>
+<rect x="100.0" y="174.0" width="215.0" height="58.0" rx="10" fill="#E8F2FD" stroke="#8499AE" stroke-width="1.5"/>
+<text x="207.5" y="198.65" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Student, staff or admin</text>
+<text x="207.5" y="217.85" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">browser</text>
+<rect x="540.0" y="174.0" width="180.0" height="58.0" rx="10" fill="#E8F2FD" stroke="#8499AE" stroke-width="1.5"/>
+<text x="630" y="198.65" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">nginx</text>
+<text x="630" y="217.85" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">TLS termination</text>
+<rect x="900.0" y="174.0" width="215.0" height="58.0" rx="10" fill="#FFF2DD" stroke="#8499AE" stroke-width="1.5"/>
+<text x="1007.5" y="189.05" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Mailpit</text>
+<text x="1007.5" y="208.25" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Local verification</text>
+<text x="1007.5" y="227.45" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">inbox</text>
+<rect x="370.0" y="290.0" width="405.0" height="160.0" rx="10" fill="none" stroke="#8093A7" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="382" y="312.9" font-size="14px" fill="#203247" font-weight="bold" text-anchor="start">Application process</text>
+<rect x="463.0" y="350.0" width="220.0" height="68.0" rx="10" fill="#E8F2FD" stroke="#8499AE" stroke-width="1.5"/>
+<text x="573" y="370.05" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Flask</text>
+<text x="573" y="389.25" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Validation, access</text>
+<text x="573" y="408.45" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">checks and encryption</text>
+<rect x="35.0" y="495.0" width="1125.0" height="210.0" rx="10" fill="none" stroke="#8093A7" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="47" y="517.9" font-size="14px" fill="#203247" font-weight="bold" text-anchor="start">MongoDB on internal network</text>
+<path d="M70.0 613.0 C70.0 603.0 305.0 603.0 305.0 613.0 L305.0 664.0 C305.0 674.0 70.0 674.0 70.0 664.0 Z" fill="#e7f5ee" stroke="#8499ae" stroke-width="1.5"/><path d="M70.0 613.0 C70.0 623.0 305.0 623.0 305.0 613.0" fill="none" stroke="#8499ae" stroke-width="1.2"/>
+<text x="187.5" y="634.15" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">B2 auth_db</text>
+<text x="187.5" y="653.35" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Accounts and token hashes</text>
+<path d="M340.0 613.0 C340.0 603.0 575.0 603.0 575.0 613.0 L575.0 664.0 C575.0 674.0 340.0 674.0 340.0 664.0 Z" fill="#e7f5ee" stroke="#8499ae" stroke-width="1.5"/><path d="M340.0 613.0 C340.0 623.0 575.0 623.0 575.0 613.0" fill="none" stroke="#8499ae" stroke-width="1.2"/>
+<text x="457.5" y="624.55" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">B3 registry_db</text>
+<text x="457.5" y="643.75" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Trusted identity and</text>
+<text x="457.5" y="662.95" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">claims</text>
+<path d="M610.0 613.0 C610.0 603.0 845.0 603.0 845.0 613.0 L845.0 664.0 C845.0 674.0 610.0 674.0 610.0 664.0 Z" fill="#e7f5ee" stroke="#8499ae" stroke-width="1.5"/><path d="M610.0 613.0 C610.0 623.0 845.0 623.0 845.0 613.0" fill="none" stroke="#8499ae" stroke-width="1.2"/>
+<text x="727.5" y="624.55" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">B4 cases_db</text>
+<text x="727.5" y="643.75" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Encrypted text and</text>
+<text x="727.5" y="662.95" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">metadata</text>
+<path d="M880.0 613.0 C880.0 603.0 1115.0 603.0 1115.0 613.0 L1115.0 664.0 C1115.0 674.0 880.0 674.0 880.0 664.0 Z" fill="#e7f5ee" stroke="#8499ae" stroke-width="1.5"/><path d="M880.0 613.0 C880.0 623.0 1115.0 623.0 1115.0 613.0" fill="none" stroke="#8499ae" stroke-width="1.2"/>
+<text x="997.5" y="624.55" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">B5 audit_db</text>
+<text x="997.5" y="643.75" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">Events and read-only</text>
+<text x="997.5" y="662.95" font-size="15px" fill="#203247" font-weight="normal" text-anchor="middle">viewer</text>
+</svg>

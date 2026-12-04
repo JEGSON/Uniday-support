@@ -76,6 +76,7 @@ def issue_email(user_id):
 
 
 def resend(email):
+    """Issue a replacement link only for a pending account under its cooldown."""
     user = db.get_users().find_one({'email': email, 'role': 'student', 'is_active': False,
                                     'student_identity_verified': True}, {'_id': 1})
     audit.record('resend_requested', user['_id'] if user else None)
@@ -84,6 +85,7 @@ def resend(email):
 
 
 def confirm(token, password):
+    """Activate a pending account only when its current one-use token is valid."""
     try:
         digest = tokens.token_hash(token)
     except ValueError:

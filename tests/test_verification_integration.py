@@ -6,6 +6,7 @@ import json
 from urllib.request import urlopen
 from datetime import datetime, timedelta, timezone
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from unittest.mock import patch
 
 import pytest
@@ -13,7 +14,7 @@ from pymongo import MongoClient
 
 import db
 from app import create_app
-from services import enrollment
+from services import enrollment, mail
 
 
 @pytest.fixture
@@ -191,16 +192,21 @@ def test_end_to_end_via_real_mailpit(setup_db):
         pytest.skip('Set TEST_MAILPIT=1 to test local SMTP and inbox.')
     from services.tokens import token_hash
     app, database = setup_db
+    smtp_port = int(os.environ.get('TEST_MAILPIT_SMTP_PORT', '1025'))
+    api_port = int(os.environ.get('TEST_MAILPIT_API_PORT', '8025'))
+    inbox = f'http://127.0.0.1:{api_port}/api/v1'
+    app.config['SMTP_HOST'] = '127.0.0.1'
     client = app.test_client()
-    assert signup(client).status_code == 200
+    with patch.object(mail, 'send_verification_email', partial(mail.send_verification_email, smtp_port=smtp_port)):
+        assert signup(client).status_code == 200
     user = database.users.find_one({'student_id': 'DEMO001'})
-    with urlopen('http://127.0.0.1:8025/api/v1/messages', timeout=5) as response:
+    with urlopen(f'{inbox}/messages', timeout=5) as response:
         messages = json.load(response)['messages']
     token = None
     for item in messages:
         if item.get('Subject') != 'Verify your Unidays Support account':
             continue
-        with urlopen('http://127.0.0.1:8025/api/v1/message/' + item['ID'], timeout=5) as response:
+        with urlopen(f'{inbox}/message/' + item['ID'], timeout=5) as response:
             body = json.load(response).get('Text', '')
         found = re.search(r'#token=([A-Za-z0-9_-]{43})', body)
         if found and token_hash(found.group(1)) == user['verification_hash']:

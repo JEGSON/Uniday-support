@@ -1,109 +1,103 @@
 # Unidays Support
 
-A Flask and MongoDB application for securely managing university student support requests.
+I built Unidays Support for COM7033 Assessment 1 as a secure case-management prototype. It shows how a university could replace support requests held in email and spreadsheets with a controlled workflow for students and support staff. The records in this project are fictional. This is a local demonstration, not a live or emergency support service.
 
-## Project documentation
+## What the system does
 
-| Area | Document |
-| --- | --- |
-| Requirements and planning | [Requirements](docs/01-requirements.md) · [Project plan and risks](docs/02-project-plan-risk.md) |
-| Security design | [Threat model](docs/03-threat-model.md) · [Design and editable diagrams](docs/04-design.md) · [Traceability](docs/05-traceability-matrix.md) |
-| Verification | [Implementation review](docs/implementation-review.md) · [Test results](docs/06-test-plan.md) · [Evaluation](docs/07-evaluation.md) · [Deployment](docs/08-deployment.md) |
-| Assessment | [Submission checklist](docs/10-submission.md) · [AI use statement](docs/09-ai-use.md) |
+- **Students** register against a fictional eligibility list, verify through local development email, submit a request and follow its progress. They can permanently delete their own request only while it is new and no staff member has claimed it.
+- **Support staff** see a limited queue, claim requests and work only on cases assigned to them. They can send student-visible updates, keep private notes, change status, reassign and archive cases.
+- **Administrators** manage eligible accounts and view audit activity and aggregate workload information. The overview does not return case narratives or private notes.
+- **Operators** import the fictional registry and provision staff or administrator accounts from the command line.
 
-## Local verification demo
+## Design and security
 
-For a fresh checkout, follow the [local HTTPS deployment guide](docs/08-deployment.md)
-to generate local secrets, start the services and import the sample registry. The
-guide also covers creating demonstration staff and administrator accounts.
+The app uses Python, Flask and MongoDB. Account, registry, case and audit data use separate logical databases on one MongoDB server. Statistics use a separate read identity on the case database, and audit reads and writes use separate identities. The app encrypts case narratives, student updates and staff notes before storing them. It hashes passwords with Argon2id and stores verification tokens as hashes.
 
-If you already have the development database users and credentials, use Python 3.12
-or newer and install `requirements.txt`. Start MongoDB and Mailpit with
-`docker compose up -d` and run `flask --app 'app:create_app' run`. Open
-http://127.0.0.1:5000. The development stack uses `.env.mongo` for database bootstrap
-credentials and `.env` for the application's connection strings, session secret,
-encryption key and `BASE_URL`. See `.env.example` for the application settings.
+The project keeps editable diagrams and exported images in `docs/diagrams/`. The updated role and data-flow diagrams show the student withdrawal boundary and the content-free audit event.
 
-For a local demonstration, `data/examples/student_registry.example.csv` contains
-synthetic records. Validate CSV or JSON with `python -m scripts.seed_registry FILE`;
-this is a dry run (also available with `--dry-run`). `--apply` requires
-`REGISTRY_SEED_URI` in the environment or local `.env` to point to a separate
-import identity with find, insert and createIndex on the registry collection.
-Exact existing records are skipped without changing their claim state; conflicting
-records stop the import. An interrupted standalone MongoDB bulk insert can be
-partial; rerun the command to safely skip matching records. The web registry identity has only find/update access;
-it cannot insert new trusted records. Real datasets can contain personal data:
-use fabricated or consistently pseudonymised records for development and never
-commit raw registry data. MongoDB privileges are collection-level: an identity
-allowed to update claims can also modify other fields in that collection.
+The app also checks roles, case ownership and staff assignment on the server. It validates inputs, uses CSRF protection, limits repeated requests, and checks a case version before staff updates so a stale page cannot silently overwrite newer work. The case delete operation uses one conditional database delete: it succeeds only for the student's own untouched, unassigned request. A content-free audit event may remain after the case text is deleted.
 
-The signup form remains unchanged. A matching ID and email triggers a message
-to Mailpit at http://127.0.0.1:8025. The recipient opens the link and chooses a
-**new final password**, preventing the person who initiated signup from choosing
-the active account's credential. Links expire after 30 minutes; reissue is limited
-to once per minute per pending account. GET does not activate an account; a
-CSRF-protected POST is required. Mailpit accepts and displays all local messages;
-it does not establish ownership of a real mailbox and must not be internet-facing.
+These controls make the local assessment prototype safer to demonstrate. They do not make it ready for real student data. Institutional identity checks, production secret management, key rotation and recovery, shared rate limits, durable audit handling, retention rules, monitoring, accessibility review and a privacy impact assessment remain future work.
 
-## Security limitations
+## Run the isolated local demonstration
 
-Student requests now save to the local `cases_db` using the separate `CASES_URI`
-identity. Student reads and replies are scoped to the signed-in owner; staff
-can claim unassigned requests and access only their assigned cases. Admin pages
-show local case counts, user records and audit events. Use synthetic information only: this is
-not a live support service and is not suitable for emergencies or real sensitive records.
-Staff updates use conditional version checks; cases predating this feature are
-treated as version zero until their next update. Archive hides a retained case
-from both staff and student pages. Reassignment checks the target staff account
-before the case write, but a target could be deactivated between those operations
-on standalone MongoDB. Restart all application processes after an upgrade so an
-older process cannot bypass version checks. Audit events are best effort and are
-not atomic with case changes.
-Case text is encrypted by the application; MongoDB storage itself is not
-configured for full-disk encryption. See `docs/case-encryption.md` for key,
-backup and migration limitations. For a fresh
-installation, provision `cases_app` with `readWrite` only on `cases_db`, set
-`CASES_URI` in the ignored `.env`, and keep the password out of source control.
+I use Docker Compose for the demonstration because it starts the app, MongoDB, nginx and local Mailpit with separate credentials and a dedicated data volume. Use Docker Compose v2, Python 3.12, OpenSSL and a terminal. Run commands from the project root.
 
-The registry is only as trustworthy and current as its source. Its ID/email
-match is not independent proof of identity; real deployments need authoritative
-student records and institutional email or SSO. In-memory limits reset on
-restart and are not shared between workers. Signup hashes passwords for both
-matched and unmatched inputs, but synchronous database and SMTP work can still
-produce observable timing differences. MongoDB runs as a standalone server;
-registry claims and account creation span documents without transactions. A
-process crash between the claim and insert can strand a claim and requires
-administrator reconciliation. The email confirmation uses an atomic update of
-the user document to enforce single use even if token bookkeeping fails.
-Flask's default client-side signed sessions are not independently revocable
-after logout; a stolen previously issued cookie could be replayed until expiry.
-Use a revocable server-side session mechanism before production. Audit delivery
-is best effort, so a database outage can cause missing audit events. No real email
-verification or privacy compliance is established by the local demo.
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m scripts.prepare_deployment
+mkdir -p deploy/certs
+openssl req -x509 -newkey rsa:3072 -sha256 -nodes -days 365 \
+  -keyout deploy/certs/localhost.key -out deploy/certs/localhost.crt \
+  -subj /CN=localhost -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1'
+docker compose -p unidays-stage7 --profile dev -f compose.deploy.yaml up -d --build
+```
 
-## Test and security checks
+`prepare_deployment` creates local credentials and encryption keys in ignored environment files. It refuses to overwrite existing files. Keep those files and the certificate key out of Git; back up the case-encryption key separately because losing it makes encrypted case text unreadable.
 
-The UCI course-data source, licence and fictional-data limitations are documented in
-`docs/dataset-licence.md`. Repository scan results and remaining Git workflow steps are
-recorded in `docs/repository-hygiene.md`.
+Before importing the example registry, review the fictional CSV and run the importer in dry-run mode:
 
-Run `python -m pytest -q` for unit tests. Integration tests require an explicitly
-configured `TEST_MONGODB_URI` with permission to create and remove throwaway
-`unidays_test_*` databases. Set `TEST_MAILPIT=1` to include the local SMTP test.
-Never point the test setting at a server that must not create/delete test data.
-Run `python -m bandit -r app.py db.py services scripts` and
-`python -m pip_audit -r requirements.txt` for security checks.
+```bash
+docker compose -p unidays-stage7 --profile dev --profile tools \
+  -f compose.deploy.yaml run --rm registry-importer
+```
 
-| Test | Requirement | STRIDE category | Result |
-| --- | --- | --- | --- |
-| Registry mismatch and concurrent claim | Match trusted records; one claimant | Spoofing, Tampering | Passed |
-| Verification GET, POST, expiry, tampering and replay | Valid, single-use token | Spoofing, Tampering | Passed |
-| Initial password rejected after verification | Mailbox holder chooses final password | Spoofing | Passed |
-| Inactive sign-in, resend cooldown and IP limit | Prevent unverified access and abuse | Spoofing, Denial of Service | Passed |
-| SMTP failure | Keep account inactive on failed delivery | Tampering | Passed |
-| Missing CSRF token and POST-only logout | Protect state-changing requests | Tampering | Passed |
-| Registry operator input rejection | Reject non-string query inputs | Tampering | Passed |
+If the preview is as expected, apply it:
 
-These results reflect the local run with MongoDB and Mailpit. Audit event writing
-is exercised during integration tests, but failure handling and event completeness
-need further dedicated tests before claiming full repudiation protection.
+```bash
+docker compose -p unidays-stage7 --profile dev --profile tools \
+  -f compose.deploy.yaml run --rm registry-importer --apply
+```
+
+Open the app at <https://localhost:5443>. The browser will warn that the local certificate is self-signed. Mailpit is at <http://127.0.0.1:18025>; it captures verification messages locally and does not prove ownership of a real university account. To create a demonstration staff account, run:
+
+```bash
+docker compose -p unidays-stage7 --profile dev -f compose.deploy.yaml \
+  run --rm app python -m scripts.create_admin --role staff --activate
+```
+
+The operator must independently verify the person before using `--activate`. Use synthetic details for a demonstration.
+
+Check the running services and stop them with:
+
+```bash
+docker compose -p unidays-stage7 --profile dev -f compose.deploy.yaml ps
+docker compose -p unidays-stage7 --profile dev -f compose.deploy.yaml stop
+```
+
+The named MongoDB volume remains after `stop`. Use `down -v` only when you intend to delete this demonstration's database and have checked whether you need a backup. MongoDB's initial user setup runs only when that volume is first created.
+
+## Tests
+
+Install the development tools with `python -m pip install -r requirements-dev.txt`. A plain `python -m pytest -q` runs the tests that do not need external services; MongoDB, Mailpit, browser and `mongosh` tests are opt-in and will be skipped unless their test environment is configured.
+
+To run the complete suite without those environment-based skips, provide an isolated disposable MongoDB test URI, start local Mailpit, install the Playwright Chromium browser (or set its executable path), and make Docker available for the `mongosh` check. Then run:
+
+```bash
+TEST_MONGODB_URI='<isolated test database URI>' \
+TEST_MAILPIT=1 RUN_BROWSER_TESTS=1 RUN_MONGOSH_TESTS=1 \
+PLAYWRIGHT_CHROMIUM_EXECUTABLE='<local Chromium or Chrome path>' \
+python -m pytest -q -rs --cov=app --cov=db --cov=services --cov-report=term --cov-fail-under=70
+```
+
+Do not point `TEST_MONGODB_URI` at a development, shared or production database. The integration fixtures create and remove uniquely named `unidays_test_` databases.
+
+The Mailpit test defaults to local ports 1025 for SMTP and 8025 for the inbox API.
+If the disposable stack publishes other ports, set `TEST_MAILPIT_SMTP_PORT` and
+`TEST_MAILPIT_API_PORT`. The `mongosh` check uses the `mongodb` service in the
+active Docker Compose project. Point it at the same disposable instance as the
+test URI.
+
+## Project files
+
+- `app.py`, `services/` and `db.py` contain the application and its data/security logic.
+- `templates/` and `static/` contain the student, staff and administrator screens, styles and browser scripts.
+- `tests/` contains unit, integration and opt-in browser tests.
+- `scripts/` contains registry, deployment and account setup helpers.
+- `compose.deploy.yaml`, `Dockerfile` and `deploy/` describe the isolated deployment.
+- `COM7033_Unidays_Support_Assessment_Master.docx` contains the assessment record, requirements, threat model, design rationale, test evidence, evaluation, deployment guide and a proposed production-readiness plan. The plan describes work to do; it is not evidence that the production controls are in place.
+- `docs/diagrams/` contains six diagram sets with PNG previews. The data-flow, use-case and deployment-topology diagrams have editable draw.io sources; the updated data-flow and use-case diagrams also have SVG exports.
+
+The project documents the current implementation separately from future production work. In particular, the recorded test results are evidence from a dated local run, not a performance or production-readiness claim.

@@ -8,6 +8,7 @@
 </section>
 <section aria-labelledby="requests-title">
   <div class="student-section-heading"><div><p class="eyebrow">ONE STEP AT A TIME</p><h2 id="requests-title">Your requests</h2></div><p>{{ cases|length }} {{ 'request' if cases|length == 1 else 'requests' }}</p></div>
+  {% if deleted %}<p class="student-notice" role="status">The request and its encrypted case text were deleted. A limited audit entry may remain for accountability.</p>{% endif %}
   <p class="preview-note">Local development only: saved requests are not monitored by the support team.</p>
   {% if unavailable %}<p role="alert">Your requests are temporarily unavailable. Please try again later.</p>{% endif %}
   <div class="student-cards">

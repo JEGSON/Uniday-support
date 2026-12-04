@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 
 
 def send_verification_email(recipient, token, base_url, smtp_host='127.0.0.1', smtp_port=1025):
+    """Send a verification link to the configured local mail service."""
     """Send to local Mailpit using an explicitly configured origin, not Host."""
     origin = urlsplit(base_url)
     if (origin.scheme not in ('http', 'https') or origin.hostname not in ('localhost', '127.0.0.1')

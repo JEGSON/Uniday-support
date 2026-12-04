@@ -97,6 +97,70 @@ def test_migration_and_new_writes_encrypt_raw_mongo(tmp_path, monkeypatch):
         mongo.close()
 
 
+def test_case_key_rollover_and_backup_recovery_in_isolation(tmp_path, monkeypatch):
+    uri = os.environ.get('TEST_MONGODB_URI')
+    if not uri:
+        pytest.skip('TEST_MONGODB_URI required for the isolated key recovery rehearsal.')
+
+    source_name = 'unidays_test_' + uuid.uuid4().hex
+    restored_name = source_name + '_restored'
+    keys = {name: Fernet.generate_key().decode() for name in ('case-v1', 'case-v2', 'backup-v1')}
+    backup_dir = tmp_path / 'backups'
+    monkeypatch.setattr(encrypt_cases, 'BACKUP_DIR', backup_dir)
+    backup = backup_dir / 'before-rollover.jsonl'
+    student = User({'_id': ObjectId(), 'role': 'student'})
+    staff = User({'_id': ObjectId(), 'role': 'staff'})
+
+    with MongoClient(uri, tz_aware=True, serverSelectionTimeoutMS=3000) as mongo:
+        def make_app(database, active_key, key_ids):
+            with patch('db.init_app'):
+                app = create_app()
+            app.config.update(CASES_DB=database, CASE_ACTIVE_KEY_ID=active_key,
+                              CASE_ENCRYPTION_KEYS=json.dumps({key_id: keys[key_id] for key_id in key_ids}))
+            app.extensions['cases_mongodb'] = mongo
+            return app
+
+        source = mongo[source_name].cases
+        restored = mongo[restored_name].cases
+        try:
+            before = make_app(source_name, 'case-v1', ('case-v1', 'backup-v1'))
+            with before.app_context():
+                old_ref = cases.create_student_case(student, 'Academic', 'Fictional original request', False)
+                assert cases.claim_case(staff, old_ref)
+                assert cases.update_staff_case(staff, old_ref, 'note', 'Fictional staff note', 1)
+                snapshot = [source.find_one({'reference': old_ref})]
+                encrypt_cases.write_verified_backup(snapshot, backup, 'backup-v1')
+            assert backup.stat().st_mode & 0o777 == 0o600
+            assert b'Fictional original request' not in backup.read_bytes()
+
+            after = make_app(source_name, 'case-v2', ('case-v1', 'case-v2'))
+            with after.app_context():
+                new_ref = cases.create_student_case(student, 'Academic', 'Fictional later request', False)
+                assert source.find_one({'reference': old_ref})['student_updates'][0]['text']['key_id'] == 'case-v1'
+                assert source.find_one({'reference': new_ref})['student_updates'][0]['text']['key_id'] == 'case-v2'
+                assert cases.get_student_case(student, old_ref)['timeline'][0]['text'] == 'Fictional original request'
+                assert cases.get_student_case(student, new_ref)['timeline'][0]['text'] == 'Fictional later request'
+                with pytest.raises(CaseEncryptionError):
+                    encrypt_cases.read_backup(backup)
+
+            with make_app(restored_name, 'case-v2', ('backup-v1',)).app_context():
+                records = encrypt_cases.read_backup(backup)
+                assert len(records) == 1
+                restored.insert_many(records)
+                with pytest.raises(CaseEncryptionError):
+                    cases.get_student_case(student, old_ref)
+
+            recovered = make_app(restored_name, 'case-v2', ('backup-v1', 'case-v1', 'case-v2'))
+            with recovered.app_context():
+                assert restored.find_one({'reference': old_ref}) == snapshot[0]
+                assert cases.get_student_case(student, old_ref)['timeline'][0]['text'] == 'Fictional original request'
+                assert cases.get_staff_case(staff, old_ref)['private_notes'][0]['text'] == 'Fictional staff note'
+                assert cases.get_student_case(student, new_ref) is None
+        finally:
+            mongo.drop_database(restored_name)
+            mongo.drop_database(source_name)
+
+
 def test_migration_rejects_unknown_plaintext_fields_before_writes():
     with patch('db.init_app'):
         app = create_app()

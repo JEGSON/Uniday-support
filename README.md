@@ -114,5 +114,5 @@ test URI.
 - `tests/` contains unit, integration and opt-in browser tests.
 - `scripts/` contains registry, deployment and account setup helpers.
 - `compose.deploy.yaml`, `Dockerfile` and `deploy/` describe the isolated deployment.
-- `COM7033_Unidays_Support_Assessment_Master.docx` contains the assessment record, requirements, threat model, design rationale, test evidence, evaluation, deployment guide and a proposed production-readiness plan. The plan describes work to do; it is not evidence that the production controls are in place.
+- `assessment documentation .docx` contains the assessment record, requirements, threat model, design rationale, test evidence, evaluation, deployment guide and a proposed production-readiness plan. The plan describes work to do; it is not evidence that the production controls are in place.
 - `docs/diagrams/` contains six diagram sets with PNG previews. The data-flow, use-case and deployment-topology diagrams have editable draw.io sources; the updated data-flow and use-case diagrams also have SVG exports.

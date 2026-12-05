@@ -51,14 +51,31 @@ docker compose -p unidays-stage7 --profile dev --profile tools \
   -f compose.deploy.yaml run --rm registry-importer --apply
 ```
 
-Open the app at <https://localhost:5443>. The browser will warn that the local certificate is self-signed. Mailpit is at <http://127.0.0.1:18025>; it captures verification messages locally and does not prove ownership of a real university account. To create a demonstration staff account, run:
+Open the app at <https://localhost:5443>. The browser will warn that the local certificate is self-signed. Mailpit is at <http://127.0.0.1:18025>; it captures verification messages locally and does not prove ownership of a real university account.
+
+### Create administrator and staff accounts
+
+Run the command for the role you need from the project root while the demo stack is running. Use fictional details for the demonstration.
+
+**Administrator account**
+
+```bash
+docker compose -p unidays-stage7 --profile dev -f compose.deploy.yaml \
+  run --rm app python -m scripts.create_admin --role admin --activate
+```
+
+**Staff account**
 
 ```bash
 docker compose -p unidays-stage7 --profile dev -f compose.deploy.yaml \
   run --rm app python -m scripts.create_admin --role staff --activate
 ```
 
-The operator must independently verify the person before using `--activate`. Use synthetic details for a demonstration.
+Both commands prompt for a full name, staff ID, email address, password and password confirmation. The password must meet the application's requirements, including 15 to 128 characters, and is hidden as you type.
+
+`--activate` makes the account available for sign-in immediately. The operator must independently verify the person before using it. Omit `--activate` to create an inactive account.
+
+### Stop the demonstration
 
 Check the running services and stop them with:
 
@@ -99,5 +116,3 @@ test URI.
 - `compose.deploy.yaml`, `Dockerfile` and `deploy/` describe the isolated deployment.
 - `COM7033_Unidays_Support_Assessment_Master.docx` contains the assessment record, requirements, threat model, design rationale, test evidence, evaluation, deployment guide and a proposed production-readiness plan. The plan describes work to do; it is not evidence that the production controls are in place.
 - `docs/diagrams/` contains six diagram sets with PNG previews. The data-flow, use-case and deployment-topology diagrams have editable draw.io sources; the updated data-flow and use-case diagrams also have SVG exports.
-
-The project documents the current implementation separately from future production work. In particular, the recorded test results are evidence from a dated local run, not a performance or production-readiness claim.

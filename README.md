@@ -1,6 +1,6 @@
 # Unidays Support
 
-I built Unidays Support for COM7033 Assessment 1 as a secure case-management prototype. It shows how a university could replace support requests held in email and spreadsheets with a controlled workflow for students and support staff. The records in this project are fictional. This is a local demonstration, not a live or emergency support service.
+This website shows how a university could replace support requests held in email and spreadsheets with a controlled workflow for students and support staff. The records in this project are fictional.
 
 ## What the system does
 

@@ -49,5 +49,16 @@
 .student-timeline li span { color: var(--colour-ink-muted); font-size: .8rem; font-weight: 700; }
 .student-timeline li p { margin: var(--space-2) 0 0; }
 .student-detail form .button { margin-top: var(--space-4); }
+.student-delete-area { max-width: 42rem; padding: var(--space-5); margin-block: var(--space-4) var(--space-10); border: 1px solid var(--colour-border); border-radius: var(--radius-panel); background: var(--colour-surface-solid); }
+.student-delete-area h2 { margin: 0; font-size: 1.15rem; }
+.student-delete-area > p, .student-delete-help { color: var(--colour-ink-muted); }
+.student-delete, .student-delete-dialog button { min-height: 2.75rem; padding: var(--space-3) var(--space-4); color: #fff; background: #8a2f2f; border: 1px solid #8a2f2f; border-radius: var(--radius-control); font-weight: 700; cursor: pointer; }
+.student-delete:hover, .student-delete-dialog button:hover { background: #6f2424; }
+.student-delete-dialog { width: min(34rem, calc(100% - 2rem)); padding: var(--space-6); color: var(--colour-ink); background: var(--colour-surface-solid); border: 1px solid var(--colour-border); border-radius: var(--radius-feature); box-shadow: var(--shadow-glass); }
+.student-delete-dialog::backdrop { background: rgb(16 35 30 / 55%); }
+.student-delete-dialog h2 { margin-top: 0; }
+.student-delete-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: var(--space-3); margin-top: var(--space-5); }
+.student-delete-dialog .button-secondary { color: var(--colour-accent); background: var(--colour-surface-solid); border-color: var(--colour-accent); }
+.student-delete-dialog .button-secondary:hover { color: var(--colour-on-accent); background: var(--colour-accent); }
 @media (min-width: 42rem) { .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .request-card { padding: var(--space-8); } .request-progress li { font-size: .8rem; } }
 @media (prefers-reduced-motion: no-preference) { .request-card, .category-option { transition: border-color var(--duration-control) var(--ease-gentle), background-color var(--duration-control) var(--ease-gentle); } .category-option:hover { border-color: var(--colour-accent); } }

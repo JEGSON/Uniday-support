@@ -29,8 +29,8 @@ def create_app():
     # Enable only behind the configured nginx proxy, which overwrites these headers.
     if os.environ.get('TRUST_PROXY') == '1':
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
-    if production and (not key or len(key) < 32):
-        raise RuntimeError('A strong SECRET_KEY is required in production.')
+    if production and (not key or len(key) < 32 or key == 'REPLACE_WITH_A_LONG_RANDOM_SECRET'):
+        raise RuntimeError('Set a generated SECRET_KEY before starting in production mode.')
     # Ephemeral key is for local review only. Production must load a persistent,
     # securely managed key and use appropriately configured secure cookies/TLS.
     app.config.update(SECRET_KEY=key or secrets.token_hex(32), MAX_CONTENT_LENGTH=16384,
@@ -181,7 +181,8 @@ def create_app():
         except (PyMongoError, RuntimeError):
             app.logger.warning('Student cases unavailable.')
             return render_template('student/home.html', cases=[], unavailable=True), 503
-        return render_template('student/home.html', cases=cases)
+        return render_template('student/home.html', cases=cases,
+                               deleted=session.pop('case_deleted', False))
 
     @app.route('/student/requests/new', methods=['GET', 'POST'])
     @role_required('student')
@@ -246,6 +247,24 @@ def create_app():
                     app.logger.warning('Student reply unavailable.')
                     return 'Reply temporarily unavailable.', 503
         return render_template('student/detail.html', case=case, notice=notice, reply_error=reply_error), 400 if reply_error else 200
+
+    @app.post('/student/requests/<reference>/delete')
+    @role_required('student')
+    def student_delete_request(reference):
+        # The service repeats ownership and lifecycle checks in the atomic delete.
+        try:
+            deleted = case_service.delete_student_case(current_user, reference)
+        except (PyMongoError, RuntimeError):
+            app.logger.warning('Student case deletion unavailable.')
+            return 'We could not delete this request. Please try again later.', 503
+        if not deleted:
+            # Use the same response for missing, foreign and no-longer-deletable cases.
+            audit.record('case_delete_denied', current_user.id)
+            return 'This request could not be deleted. Refresh your requests and contact support if you still need help.', 409
+        audit.record('case_deleted', current_user.id, case_reference=reference)
+        # Show confirmation only after this session completed a successful delete.
+        session['case_deleted'] = True
+        return redirect(url_for('student_home'))
 
     def staff_filtered_cases(assigned_only=False):
         cases = case_service.staff_queue(current_user, assigned_only=assigned_only)

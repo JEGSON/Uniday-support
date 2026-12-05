@@ -31,7 +31,7 @@ def _owner(user):
     return ObjectId(user.id)
 
 
-def _view(document):
+def _view(document, *, can_delete=False):
     # Explicit allowlist: internal notes or future staff-only fields never enter templates.
     # Preserve the existing interface label while storing the canonical new status.
     status = 'Received' if document['status'] == 'New' else document['status']
@@ -39,12 +39,14 @@ def _view(document):
     return {'reference': document['reference'], 'category_label': _LABELS[document['category']],
             'status': status, 'summary': 'Fictional demo request.' if document.get('demo_seed_batch') else 'Your request has been saved.',
             'updated': document['updated_at'].strftime('%d %b %Y'), 'progress': steps.get(status, 0),
+            'can_delete': can_delete,
             'timeline': [{'when': item['at'].strftime('%d %b %Y, %H:%M UTC'),
                           'text': decrypt_text(item['text'], document['reference'], 'student_updates')}
                          for item in document.get('student_updates', [])]}
 
 
 def create_student_case(user, category, description, urgent):
+    """Store a new case for the authenticated student and encrypt its narrative."""
     owner = _owner(user)
     if not isinstance(category, str) or category not in CATEGORIES:
         raise ValueError('Invalid category.')
@@ -61,6 +63,7 @@ def create_student_case(user, category, description, urgent):
 
 
 def get_student_cases(user):
+    """Return only active cases owned by the signed-in student."""
     owner = _owner(user)
     # Owner filter is mandatory regardless of what reference a client supplies.
     return [_view(case) for case in db.get_cases().find({'owner_id': owner, 'archived': {'$ne': True}}, _STUDENT_FIELDS).sort('created_at', -1)]
@@ -70,8 +73,41 @@ def get_student_case(user, reference):
     owner = _owner(user)
     if not isinstance(reference, str) or not _REFERENCE.fullmatch(reference):
         return None
-    case = db.get_cases().find_one({'owner_id': owner, 'reference': reference, 'archived': {'$ne': True}}, _STUDENT_FIELDS)
-    return _view(case) if case else None
+    collection = db.get_cases()
+    case = collection.find_one({'owner_id': owner, 'reference': reference, 'archived': {'$ne': True}}, _STUDENT_FIELDS)
+    if not case:
+        return None
+    # Check deletion eligibility without loading staff-note content into the student view.
+    can_delete = collection.find_one(_deletable_case_filter(owner, reference), {'_id': 1}) is not None
+    return _view(case, can_delete=can_delete)
+
+
+def _deletable_case_filter(owner, reference):
+    """Match an untouched case only; used for both the hint and atomic delete."""
+    return {
+        'owner_id': owner,
+        'reference': reference,
+        'status': 'New',
+        'assigned_to': None,
+        'archived': {'$ne': True},
+        '$and': [
+            {'$or': [{'version': 0}, {'version': {'$exists': False}}]},
+            {'$or': [{'staff_notes': {'$exists': False}}, {'staff_notes': {'$size': 0}}]},
+        ],
+    }
+
+
+def delete_student_case(user, reference):
+    """Permanently delete only the owner's untouched, unassigned request."""
+    owner = _owner(user)
+    if not _reference_ok(reference):
+        return False
+
+    # Keep deletion narrow: once staff have claimed a case, its work history
+    # must be handled under the institution's retention policy, not by the student.
+    # This one conditional delete also races safely with a staff claim: only one wins.
+    result = db.get_cases().delete_one(_deletable_case_filter(owner, reference))
+    return result.deleted_count == 1
 
 
 def add_student_reply(user, reference, reply):
@@ -116,6 +152,7 @@ def _queue_view(document):
 
 
 def staff_queue(user, assigned_only=False):
+    """Build the staff queue without fetching narrative or private-note fields."""
     staff_id = _staff(user)
     query = {'assigned_to': staff_id} if assigned_only else {'$or': [{'assigned_to': None}, {'assigned_to': staff_id}]}
     query['archived'] = {'$ne': True}
@@ -164,6 +201,7 @@ def active_staff_choices(user):
 
 
 def update_staff_case(user, reference, action, value='', expected_version=None):
+    """Apply one allowed, assigned-case change only if its displayed version is current."""
     staff_id = _staff(user)
     if not _reference_ok(reference):
         return None

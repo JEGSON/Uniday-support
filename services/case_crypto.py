@@ -19,6 +19,7 @@ def _key(key_id):
 
 
 def encrypt_text(text, reference, field):
+    """Bind encrypted text to its case and field so ciphertext cannot be swapped."""
     if not all(isinstance(item, str) and item for item in (text, reference, field)):
         raise CaseEncryptionError('Case encryption is unavailable.')
     key_id = current_app.config.get('CASE_ACTIVE_KEY_ID')
@@ -28,6 +29,7 @@ def encrypt_text(text, reference, field):
 
 
 def decrypt_text(envelope, reference, field):
+    """Fail closed if the key, ciphertext or case/field context does not match."""
     try:
         if not isinstance(envelope, dict) or set(envelope) != {'key_id', 'ciphertext'}:
             raise ValueError('Unexpected envelope')

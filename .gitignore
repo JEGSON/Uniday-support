@@ -8,6 +8,7 @@ deploy/certs/
 *.pem
 
 # Exclude local environments and generated artifacts.
+.DS_Store
 .venv/
 .venv-*/
 __pycache__/
@@ -17,6 +18,7 @@ __pycache__/
 htmlcov/
 test-results/
 playwright-report/
+/submission/
 
 # Raw downloads and generated data need explicit review before inclusion.
 data/raw/

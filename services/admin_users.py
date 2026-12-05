@@ -7,6 +7,7 @@ ROLES = ('student', 'staff', 'admin')
 
 
 def _admin(user):
+    """Reject non-admin and unauthenticated account-management calls."""
     if not getattr(user, 'is_authenticated', False) or getattr(user, 'role', None) != 'admin':
         raise PermissionError('Administrator access required.')
     if not isinstance(user.id, str) or not ObjectId.is_valid(user.id):
@@ -15,6 +16,7 @@ def _admin(user):
 
 
 def list_users(user):
+    """Return a bounded account list without hashes or token fields."""
     _admin(user)
     # Projection excludes all password hashes, tokens and account recovery fields.
     docs = db.get_users().find({}, {'full_name': 1, 'role': 1, 'is_active': 1}).sort('_id', 1).limit(100)
@@ -23,6 +25,7 @@ def list_users(user):
 
 
 def change_user(user, target, action, value):
+    """Apply an allowed account change while protecting the last active admin."""
     actor = _admin(user)
     if not isinstance(target, str) or not ObjectId.is_valid(target) or not isinstance(action, str) or not isinstance(value, str):
         raise ValueError('Invalid account action.')

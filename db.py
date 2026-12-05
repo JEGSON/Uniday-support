@@ -86,6 +86,7 @@ def get_users():
 
 
 def get_registry():
+    """Return the eligibility collection through its restricted app identity."""
     client = current_app.extensions.get('registry_mongodb')
     if client is None:
         raise RuntimeError('REGISTRY_URI is required for student registration.')
@@ -93,6 +94,7 @@ def get_registry():
 
 
 def get_cases():
+    """Return case records through the case-service database identity."""
     client = current_app.extensions.get('cases_mongodb')
     if client is None:
         raise RuntimeError('CASES_URI is required for case storage.')
@@ -100,6 +102,7 @@ def get_cases():
 
 
 def get_stats_cases():
+    """Return the case collection through its read-only statistics identity."""
     client = current_app.extensions.get('stats_mongodb')
     if client is None:
         raise RuntimeError('STATS_URI is required for case statistics.')
@@ -107,6 +110,7 @@ def get_stats_cases():
 
 
 def get_audit_collection(write=False):
+    """Select the append-only audit identity for writes and read-only identity otherwise."""
     client = current_app.extensions.get('audit_writer' if write else 'audit_reader')
     if client is None:
         raise RuntimeError('Audit database identity is not configured.')

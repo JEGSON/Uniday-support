@@ -9,7 +9,10 @@ def test_aggregation_returns_counts_only_and_suppresses_small_buckets():
     user = SimpleNamespace(is_authenticated=True, role='admin')
     class Collection:
         def aggregate(self, pipeline):
-            assert pipeline == [{'$group': {'_id': {'status': '$status', 'category': '$category'}, 'count': {'$sum': 1}}}]
+            assert pipeline == [
+                {'$match': {'archived': {'$ne': True}}},
+                {'$group': {'_id': {'status': '$status', 'category': '$category'}, 'count': {'$sum': 1}}},
+            ]
             return [{'_id': {'status': 'Received', 'category': 'Wellbeing'}, 'count': 2},
                     {'_id': {'status': 'Done', 'category': 'Academic'}, 'count': 7}]
     with patch('db.get_stats_cases', return_value=Collection()):

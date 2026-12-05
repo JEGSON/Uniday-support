@@ -22,5 +22,6 @@ def validate_record(record):
 
 
 def ensure_indexes(collection):
+    """Keep eligibility identifiers unique before registration uses the collection."""
     collection.create_index('student_id', name='registry_student_id_unique', unique=True)
     collection.create_index('university_email', name='registry_email_unique', unique=True)
